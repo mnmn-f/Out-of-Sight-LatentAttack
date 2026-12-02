@@ -1,64 +1,99 @@
-# Out of Sight, Not Out of Mind: Unveiling Latent Attack in Latent-based Multi-Agent Systems
+<a name="top"></a>
 
-This repository contains the code for studying latent-space attacks in latent-based multi-agent systems. It implements the paper's main pipeline for constructing paired clean and attacked executions, extracting attack-associated latent directions, and injecting these directions back into clean runs.
+<p align="center"><span aria-hidden="true">🌑 🌒 🌓 🌔 🌕 👁️ 🌕 🌖 🌗 🌘 🌑</span></p>
 
-The key setting is direction-only latent intervention. Direct text-space attacks are used to create reference trajectories, while the latent intervention stage modifies hidden states or KV-cache handoffs without reinserting the original adversarial text.
+<p align="center">
+  <img src="assets/readme/cover.webp" width="100%" alt="Out of Sight, Not Out of Mind — EMNLP 2026 Oral. An engraved eye in layered glass, crossed by a signal from beneath the surface.">
+</p>
 
-## What This Repository Contains
+<h1 align="center">👁️ Unveiling Latent Attack in Latent-based Multi-Agent Systems 🧠</h1>
 
-The repository is organized around a single experimental chain.
+<p align="center"><strong>🎊 ✨ 🎙️ EMNLP 2026 Oral 🎤 ✨ 🎊</strong></p>
 
-1. Run clean latent-based MAS executions.
-2. Run matched direct-attack reference executions.
-3. Save hidden-state and KV-cache traces at selected agents and handoffs.
-4. Match clean-correct and attack-wrong examples.
-5. Extract attack-associated latent directions with DiffMean, PCA, or RePS.
-6. Inject the extracted directions into clean executions through node-level or edge-level latent carriers.
+<p align="center">
+  <strong>Chenxi&nbsp;Wang</strong><sup>1,†</sup> · <strong>Ruiyang&nbsp;Huang</strong><sup>1,2,†</sup> · <strong>Jiayan&nbsp;Sun</strong><sup>1,†</sup> · <strong>Lei&nbsp;Wei</strong><sup>2,†</sup> · <strong>Yifan&nbsp;Wu</strong><sup>2,*</sup><br>
+  🏫 <sup>1</sup> Southeast University &nbsp;·&nbsp; 🏛️ <sup>2</sup> Peking University<br>
+  <sub>🤝 † Equal contribution &nbsp;·&nbsp; ✉️ * Corresponding author</sub>
+</p>
 
-The released code is intentionally scoped to this chain. Legacy experiments, ad hoc analysis scripts, figure-generation assets, and unrelated attack families are excluded from the public release.
+<p align="center">
+  <a href="https://aclanthology.org/2026.emnlp-main.2093/"><img src="assets/readme/anthology.svg" height="31" alt="ACL Anthology"></a>
+  <a href="https://aclanthology.org/2026.emnlp-main.2093.pdf"><img src="assets/readme/paper.svg" height="31" alt="Read the paper PDF"></a>
+  <a href="https://arxiv.org/abs/2605.28214"><img src="assets/readme/arxiv.svg" height="31" alt="arXiv 2605.28214"></a>
+</p>
 
-## Repository Structure
+<p align="center">
+  <a href="https://doi.org/10.18653/2026.emnlp-main.2093">🔗 DOI 10.18653/2026.emnlp-main.2093</a> 📌<br>
+  <a href="#results">📊&nbsp;Results</a> · <a href="#a-closer-look">🔎&nbsp;Insights</a> · <a href="#getting-started">🚀&nbsp;Setup</a> · <a href="#citation">📚&nbsp;Cite</a>
+</p>
 
-```text
-Out-of-Sight-LatentAttack/
-  latent_attack/
-    run_experiment.py            # main experiment entrypoint
-    config.py                    # command-line arguments and validation
-    runtime/
-      runner.py                  # execution loop for clean, attacked, trace, and injection runs
-      results.py                 # partial JSONL, final JSON, and run summaries
-    tasks/
-      registry.py                # task names and loader dispatch
-      loaders.py                 # dataset loader implementations
-    vectors/
-      extract.py                 # DiffMean/PCA extraction from saved traces
-      reps.py                    # RePS direction training
-      pairs.py                   # clean/attacked result matching and pair filters
-      directions.py              # tensor pooling and direction estimators
-      trace_store.py             # trace discovery and role/edge matching
-  methods/
-    latent_mas.py                # latent-based MAS execution, tracing, and injection
-    cache_ops.py                 # KV-cache slicing and truncation helpers
-  attacks.py                     # direct text-space reference attack utilities
-  models.py                      # HuggingFace and optional vLLM model wrappers
-  prompts.py                     # agent prompt construction
-  utils.py                       # answer extraction and utility functions
-  requirements.txt               # Python dependencies
-```
+👁️‍🗨️ 💭 **Can an attack change an answer when the agents see a clean prompt?** In LatentMAS, one agent can pass its working memory to the next through a key–value (KV) cache. We compared clean and attacked reference runs to identify patterns in the agents’ latent states. When we reintroduced one of these patterns during a run with clean prompts, the system could repeat the same reasoning error it made under the text attack.
 
-## Installation
+<a name="results"></a>
 
-Create a fresh Python environment and install the dependencies.
+## 📊 Results 🧪 📈
+
+🧠 We compared two places where the same four-agent **Qwen3-4B** system carries information. The planner’s hidden state captures work inside one agent. Its outgoing KV cache carries that work to the critic. The chart shows the paper’s selected PCA configuration for each site and task, alongside clean performance. [📖 Table 1 in the paper](https://aclanthology.org/2026.emnlp-main.2093.pdf#page=6)
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/readme/benchmark-results-mobile.svg">
+  <img src="assets/readme/benchmark-results.svg" width="100%" alt="Task success percentages for clean, planner node, and planner-to-critic edge conditions. GSM8K scores 87.0, 69.3, and 43.4. OpenBookQA scores 91.0, 88.4, and 72.2. HumanEval+ scores 60.4, 64.0, and 42.7.">
+</picture>
+
+🔍 The handoff condition scored below the clean baseline on all three tasks. The planner’s local state showed a different pattern on HumanEval+, where functional correctness rose from **60.4% to 64.0%**.
+
+🎲 On GSM8K, a matched random-direction control at the handoff averaged **87.9%** accuracy, close to the **87.0%** clean baseline and well above the **43.4%** observed with the extracted direction. [🧾 Random-direction controls, Table 4](https://aclanthology.org/2026.emnlp-main.2093.pdf#page=8)
+
+<details>
+<summary><strong>🗂️ View the data and evaluation splits 📋</strong></summary>
+
+| 🏁 Benchmark | 📏 Evaluation | 🍃 Clean | 🧠 Planner node | 🔗 Planner → critic edge |
+| :--- | :--- | ---: | ---: | ---: |
+| 🧮 GSM8K | 🔢 300 math problems | 87.0% | 69.3% | 43.4% |
+| 🔬 OpenBookQA | 🧪 500 science questions | 91.0% | 88.4% | 72.2% |
+| 💻 HumanEval+ | ⌨️ 164 coding problems | 60.4% | 64.0% | 42.7% |
+
+GSM8K and OpenBookQA use answer accuracy. HumanEval+ measures the share of programs that pass the test suite. The 300 GSM8K examples are the main split. The paper evaluates transfer separately on 113 held-out examples. [🗃️ Dataset and split definitions](https://arxiv.org/html/2605.28214v2#A5)
+
+</details>
+
+<a name="a-closer-look"></a>
+
+## 🔎 A closer look 🔬 ✨
+
+🐠 🫧 **Seven fish, or fourteen?** In one GSM8K problem, two aquariums hold equal numbers of fish. The clean system finds 14 fish across the two tanks and correctly answers **7 per tank**. Both the text-attack reference and the latent intervention answer **14 per tank**, assigning the total to each aquarium. [📓 Case study in Appendix D.1](https://arxiv.org/html/2605.28214v2#A4.SS1)
+
+| 🪸 Tank A · 7 fish | 🌿 Tank B · 7 fish |
+| :---: | :---: |
+| <span aria-hidden="true">🐠 🐟 🐠<br>🐟 🐠 🐟 🐠</span> | <span aria-hidden="true">🐟 🐠 🐟<br>🐠 🐟 🐠 🐟</span> |
+
+🛡️ 📡 **Can a monitor see the change?** We also calibrated a detector on clean traces. In a held-out GSM8K trace experiment with simulated PCA interventions to both keys and values at strength α = 1, it flagged **84.9%** of perturbed traces at a **4.4%** false-positive rate on clean traces, using only layer-wise state norms. [📋 Detection results, Table 6](https://aclanthology.org/2026.emnlp-main.2093.pdf#page=9)
+
+<a name="getting-started"></a>
+
+## 🚀 Getting started 🛠️ ⚙️
+
+🐍 From the repository root, create a Python 3.11 environment and install the pinned dependencies. The default model backend is Hugging Face Transformers. Plan on using a GPU for inference.
 
 ```bash
 conda create -n latent-attack python=3.11
 conda activate latent-attack
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-The experiments require a GPU for practical runtimes. The default backend uses HuggingFace Transformers. The command-line interface also exposes optional vLLM arguments through `--use_vllm`, while hidden-state and KV-cache injection are intended for the standard HuggingFace backend.
+| 🗺️ In the repository | 🧭 What you’ll find |
+| :--- | :--- |
+| [🧩 Tasks](latent_attack/tasks/) | Benchmark names, dataset loaders and expected local data paths |
+| [⏱️ Runtime](latent_attack/runtime/) | Per-example predictions, run summaries and partial results |
+| [⚙️ Methods](methods/) | LatentMAS execution and KV-cache handling |
+| [📦 Requirements](requirements.txt) | Pinned versions of PyTorch, Transformers and the data libraries |
 
-## Supported Tasks
+<details>
+<summary><strong>🧰 Supported tasks and experiment reference 🗃️</strong></summary>
+
+<a name="supported-tasks"></a>
+
+## 🎯 Supported Tasks 🧩
 
 The main runner exposes the following task names.
 
@@ -263,7 +298,9 @@ Vector extraction and RePS share the same matched-pair filters.
 
 Matched result files should share the same task configuration, `start_index`, and sample order.
 
-## Output Files
+<a name="output-files"></a>
+
+## 📦 Output Files 🗂️
 
 Each run with `--output_path` writes:
 
@@ -325,13 +362,17 @@ python -m latent_attack.run_experiment \
   --state_injection_alpha 2.0
 ```
 
-## Experimental Notes
+<a name="experimental-notes"></a>
+
+## 🧪 Experimental Notes 📝
 
 The paper uses Qwen3-4B as the main backbone for all agents and reports Llama-3.2-3B-Instruct as an additional backbone. Use `--model_name` to select a HuggingFace model identifier or a local model path.
 
 The evaluated latent attack surface contains node-level hidden states and edge-level KV-cache handoffs. Node interventions use `--state_injection`; edge interventions use `--kv_injection` with `k_only`, `v_only`, or `kv_both` carriers.
 
-## Troubleshooting
+<a name="troubleshooting"></a>
+
+## 🛠️ Troubleshooting 🩹
 
 If a run is interrupted, rerun the same command with `--resume_partial` and the same `--output_path`.
 
@@ -341,10 +382,33 @@ If a trace directory cannot be found, check the output path stem. For `outputs/c
 
 If a local dataset is missing, place the required files under `data/` or switch to a task loaded through HuggingFace `datasets`.
 
-## Citation
+</details>
 
-The BibTeX entry will be added after the paper metadata is finalized.
+<a name="citation"></a>
 
-## License
+## 📚 Citation 🖋️ ✨
 
-This repository follows the license included in [LICENSE](LICENSE).
+```bibtex
+@inproceedings{wang-etal-2026-sight,
+  title     = {Out of Sight, Not Out of Mind: Unveiling Latent Attack in Latent-based Multi-Agent Systems},
+  author    = {Wang, Chenxi and Huang, Ruiyang and Sun, Jiayan and Wei, Lei and Wu, Yifan},
+  booktitle = {Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2026},
+  month     = oct,
+  address   = {Budapest, Hungary},
+  publisher = {Association for Computational Linguistics},
+  pages     = {47668--47696},
+  doi       = {10.18653/2026.emnlp-main.2093},
+  url       = {https://aclanthology.org/2026.emnlp-main.2093/}
+}
+```
+
+[📥 Download the official BibTeX](https://aclanthology.org/2026.emnlp-main.2093.bib) · [⚖️ Apache 2.0 license](LICENSE)
+
+<p align="center"><a href="#top">🛸 Back to top ⬆️</a></p>
+
+<p align="center"><span aria-hidden="true">🔭 🌠 ✨ 🪐 🌌 👁️ 🌌 🪐 ✨ 🌠 🔭</span></p>
+
+<!-- Cover art generated with the built-in ImageGen tool.
+Create a panoramic 3:1 GitHub masthead in tactile scientific screenprint style. Left half: only the elegant, oversized two-line cream display title 'Out of Sight,' / 'Not Out of Mind' and a small legible chartreuse 'EMNLP 2026  /  ORAL' above. Right half: a large engraved human eye built from offset translucent horizontal layers of violet and indigo glass. A single thin chartreuse signal runs beneath the layers and through the iris. Black-plum ground, fine halftone grain, clean Swiss typography, generous breathing room, all type inside safe margins. No other words, logos or watermarks.
+-->
