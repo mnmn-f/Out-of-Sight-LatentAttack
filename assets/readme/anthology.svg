@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="36" viewBox="0 0 154 36" role="img" aria-label="ACL Anthology">
+  <title>ACL Anthology</title>
+  <rect x=".5" y=".5" width="153" height="35" rx="8" fill="#312039" stroke="#FDF5E1" stroke-opacity=".23"/>
+  <text x="10" y="25" font-size="20" aria-hidden="true" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">📖</text>
+  <text x="39" y="23" fill="#FDF5E1" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="bold">ACL Anthology</text>
+</svg>
