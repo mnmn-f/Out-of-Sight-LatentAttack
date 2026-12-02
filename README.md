@@ -11,9 +11,9 @@
 <p align="center"><strong>🎊 ✨ 🎙️ EMNLP 2026 Oral 🎤 ✨ 🎊</strong></p>
 
 <p align="center">
-  <strong>Chenxi&nbsp;Wang</strong><sup>1,†</sup> · <strong>Ruiyang&nbsp;Huang</strong><sup>1,2,†</sup> · <strong>Jiayan&nbsp;Sun</strong><sup>1,†</sup> · <strong>Lei&nbsp;Wei</strong><sup>2,†</sup> · <strong>Yifan&nbsp;Wu</strong><sup>2,*</sup><br>
+  <strong>Chenxi&nbsp;Wang</strong><sup>1</sup> · <strong>Ruiyang&nbsp;Huang</strong><sup>1,2</sup> · <strong>Jiayan&nbsp;Sun</strong><sup>1</sup> · <strong>Lei&nbsp;Wei</strong><sup>2</sup> · <strong>Yifan&nbsp;Wu</strong><sup>2,*</sup><br>
   🏫 <sup>1</sup> Southeast University &nbsp;·&nbsp; 🏛️ <sup>2</sup> Peking University<br>
-  <sub>🤝 † Equal contribution &nbsp;·&nbsp; ✉️ * Corresponding author</sub>
+  <sub>✉️ * Corresponding author</sub>
 </p>
 
 <p align="center">
